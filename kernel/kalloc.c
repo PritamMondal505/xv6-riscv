@@ -23,6 +23,17 @@ struct {
   struct run *freelist;
 } kmem;
 
+int free_pages()
+{
+  struct run *r;
+  int c=0;
+  for(r=kmem.freelist;r!=0;r=r->next)
+  {
+    c++;
+  }
+  return c;
+}
+
 void
 kinit()
 {

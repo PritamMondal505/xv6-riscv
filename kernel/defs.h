@@ -58,6 +58,7 @@ void            ireclaim(int);
 
 // kalloc.c
 void*           kalloc(void);
+int             free_pages();
 void            kfree(void *);
 void            kinit(void);
 
