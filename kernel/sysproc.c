@@ -110,3 +110,59 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+uint64 sys_fortune(void)
+{
+    static const char *quotes[] = {
+        "Why so serious?",
+        "Hello, World!",
+        "Eat. Sleep. Code.",
+        "Bugs are features!",
+        "Keep calm and code.",
+        "Code never lies.",
+        "Works on my machine!",
+        "Trust the compiler!"
+    };
+
+    static uint seed = 0;
+    static uint last_ticks = 0;
+
+
+    uint64 addr;
+    int n;
+
+    argaddr(0, &addr);
+    argint(1, &n);
+
+    if(n <= 0)
+        return -1;
+
+    acquire(&tickslock);
+
+    uint t = ticks;
+
+    if(seed==0 || t != last_ticks) {
+        seed = t + 1;
+        last_ticks = t;
+    }
+
+    seed = seed * 1664525U + 1013904223U;
+    int index = seed % 8;
+
+    release(&tickslock);
+
+    const char *quote = quotes[index];
+    int len = strlen(quote);
+
+    if(len >= n)
+        len = n - 1;
+
+    char buf[128];
+
+    memmove(buf, quote, len);
+    buf[len] = '\0';
+
+    if(copyout(myproc()->pagetable,myproc()->sz, addr, buf, len + 1) < 0)
+        return -1;
+
+    return len;
+}
